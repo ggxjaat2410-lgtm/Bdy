@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Birthday Adyasha</title>
+    <style>
+        /* --- Base & Background --- */
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: #fff0f5;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            display: flex;
+            justify-content: center;
+            /* SCROLL FIX: Removed align-items: center and touch-action: none */
+            min-height: 100vh;
+            padding: 40px 20px;
+            overflow-x: hidden; /* SCROLL FIX: Allows vertical scrolling but hides horizontal extra space */
+            position: relative;
+        }
+
+        .particles {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: -1;
+        }
+        .particle { position: absolute; animation: fall linear infinite; opacity: 0.6; }
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 0; }
+            20% { opacity: 0.6; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+        }
+
+        /* --- Mouse Tail --- */
+        .sparkle {
+            position: fixed; width: 8px; height: 8px; border-radius: 50%;
+            pointer-events: none; z-index: 9999;
+            animation: sparkleAnim 0.8s linear forwards;
+        }
+        @keyframes sparkleAnim {
+            0% { transform: scale(1) rotate(0deg); opacity: 1; }
+            100% { transform: scale(0) rotate(180deg); opacity: 0; }
+        }
+
+        /* --- Layout --- */
+        .card-frame {
+            width: 100%; max-width: 800px; min-height: 620px;
+            background: rgba(255, 255, 255, 0.9);
+            padding: 30px; border-radius: 40px;
+            box-shadow: 0 20px 60px rgba(255, 182, 193, 0.5);
+            text-align: center; display: flex; flex-direction: column;
+            justify-content: center; align-items: center; position: relative;
+            z-index: 1; backdrop-filter: blur(5px);
+            margin: auto; /* SCROLL FIX: Keeps it centered without cutting off top */
+        }
+
+        @media (min-width: 1024px) { .card-frame { width: 60%; padding: 50px; min-height: 680px; } }
+
+        .page { display: none; width: 100%; animation: fadeIn 0.8s ease-out; }
+        .active { display: block !important; }
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.98); } to { opacity: 1; transform: scale(1); } }
+
+        /* --- Typography & Elements --- */
+        .header-image { width: 100%; max-width: 220px; border-radius: 20px; margin-bottom: 20px; }
+        
+        .main-title {
+            font-size: 2.3rem; font-weight: 900; line-height: 1.1;
+            background: linear-gradient(45deg, #ff1493, #ff69b4);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-bottom: 20px; animation: float 3s infinite ease-in-out;
+        }
+        @media (min-width: 1024px) { .main-title { font-size: 4rem; } }
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+
+        .message-container {
+            background: rgba(255, 249, 251, 0.8); border-radius: 25px; padding: 25px;
+            border-left: 8px solid #ff69b4; text-align: left; margin-bottom: 30px; width: 100%;
+        }
+        .paragraph { font-size: 1.05rem; line-height: 1.7; color: #d63384; font-weight: 500; }
+        .highlight { color: #ff1493; font-weight: 700; border-bottom: 2px dashed #ffb6c1; }
+
+        .next-btn {
+            background: #ff69b4; color: white; padding: 15px 40px;
+            border-radius: 50px; font-weight: bold; border: none; cursor: pointer;
+            box-shadow: 0 10px 20px rgba(255, 105, 180, 0.3); 
+            animation: pulseBtn 2s infinite; margin-top: 10px;
+        }
+        @keyframes pulseBtn {
+            0% { box-shadow: 0 0 0 0 rgba(255, 105, 180, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(255, 105, 180, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 105, 180, 0); }
+        }
+
+        .music-control {
+            position: fixed; top: 15px; right: 15px; z-index: 100;
+            background: white; border: 2px solid #ff69b4; border-radius: 50%;
+            width: 45px; height: 45px; display: flex; justify-content: center;
+            align-items: center; cursor: pointer;
+        }
+
+        /* --- A4 Sheet Styling for Page 6 --- */
+        .a4-sheet {
+            width: 100%; max-width: 450px; background: #ffffff;
+            margin: 0 auto; padding: 35px 25px;
+            border-radius: 5px; box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            border-left: 15px solid #ffb6c1; display: flex; flex-direction: column;
+            text-align: left; position: relative;
+        }
+
+        /* --- Modal Pop-up --- */
+        .modal {
+            display: none; position: fixed; z-index: 1000;
+            left: 0; top: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.85); backdrop-filter: blur(8px);
+            justify-content: center; align-items: center;
+        }
+        .modal-content {
+            background: white; padding: 20px; border-radius: 30px;
+            max-width: 90%; width: 350px; text-align: center;
+            animation: popIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes popIn { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+        .pfp-img { width: 100%; border-radius: 20px; border: 4px solid #ff69b4; }
+        .pfp-caption { margin-top: 15px; font-size: 1.2rem; color: #d63384; font-weight: bold; }
+    </style>
+</head>
+<body onclick="startMusic()">
+
+    <div class="particles" id="particleContainer"></div>
+    <audio id="bdySong" loop><source src="bdy_song.mp3" type="audio/mpeg"></audio>
+    <div class="music-control" onclick="toggleMusic(event)"><span id="musicIcon">🎵</span></div>
+
+    <div class="card-frame">
+        <div id="page1" class="page active">
+            <img src="bdy_sticker1.png" class="header-image">
+            <h1 class="main-title">HAPPY BIRTHDAY <br>ADYASHA!!!</h1>
+            <div class="message-container">
+                <p class="paragraph">Tune bola thaaa ki kuch kio mat mere birthday per muje kuch mat dio me kush hu han yr ik tum kush ho but mere ko ichaa hai tere ko gift dene ki tune muje mere bdy per ek card dia lakin me na dhek skta but koi na website bana skta use save rhak lunga as memory!! Happy Birthday adyasha ajj kaa din special to haii kukiiii tummmmmm mereeeeeeeeeee kudiii is din ayii thiii</p>
+            </div>
+            <button class="next-btn" onclick="showPage(2)">Next Page ➔</button>
+        </div>
+
+        <div id="page2" class="page">
+            <img src="bdy_sticker2.png" class="header-image">
+            <h1 class="main-title">Our memories 💗</h1>
+            <div class="message-container">
+                <p class="paragraph">So, is website mein maine <span class="highlight">hamari kuch yaadein sambhal ke rakhi hain…</span> chalo dekhte hain, tumhe unmein se kitni purani baatein yaad hain ya nahi... <br><br>Sach bolu toh, jab bhi un moments ke baare mein sochta hoon na, ek <span class="highlight">alag si smile aa jaati face pe…</span> woh choti choti baatein, random talks, aur hum dono ke beech ke cute moments—sab kuch itna real aur special lagta hai ❤️<br><br>By the way, tum <span class="highlight">sach mein bahut pyaari ho yaar…</span> sirf dikhne mein hi nahi, balki dil se bhi. <span class="highlight">I love you sooooo much</span> 🥺✨</p>
+            </div>
+            <button class="next-btn" onclick="showPage(3)">Let's see memories ➔</button>
+        </div>
+
+        <div id="page3" class="page">
+            <img src="bdy_sticker3.png" class="header-image">
+            <h1 class="main-title">1st memory!!!</h1>
+            <div class="message-container">
+                <p class="paragraph">Yaad hai jab maine tumhe woh video bheji thi… <span class="highlight">Sarojini shopping wali?</span> Waise toh maine woh bas aise hi randomly bhej di thi, par pata nahi kaise tumhe woh itni pasand aa gayi. <br><br>Aur us din ke baad se na, main hi tumhe <span class="highlight">daily apne fits ki photos</span> bhejne lag gaya tha… hehe 😄 <br><br>Sach bolu toh mujhe bhi woh sab share karna accha lagta tha, especially jab tum itna notice karti thi… <span class="highlight">woh feeling hi alag thi ❤️</span></p>
+            </div>
+            <button class="next-btn" onclick="showPage(4)">Wait, there's more ➔</button>
+        </div>
+
+        <div id="page4" class="page">
+            <img src="bdy_sticker4.png" class="header-image">
+            <h1 class="main-title">2ND memory!!!</h1>
+            <div class="message-container">
+                <p class="paragraph">Acha, ye yaad hai? Hum <span class="highlight">raat ke 3 baje</span> aisi harkatein karte the… especially jab maine tumhe <span class="highlight">propose karne se pehle 😭✨</span> <br><br>Main bolta tha, “ek ladki pasand aa gayi hai…” aur tum kehti thi, “mujhe bhi ek ladka pasand aa gaya hai.” Phir main bolta tha, “uske saath raat bhar baat karta hoon... uski smile bhi bahut achi hai,” aur tum kehti thi, “haan mujhe bhi accha lagta hai, <span class="highlight">cute sa hai, pyaara bhi…” 🥺</span><br><br>Phir maine <span class="highlight">tumhe hi propose kar diya tha…</span> lol, kya hi banda tha main 🤦‍♂️😂 Sach mein, woh sab hi toh itna special banata hai na ❤️</p>
+            </div>
+            <button class="next-btn" onclick="showPage(5)">Ek last cheez... ➔</button>
+        </div>
+
+        <div id="page5" class="page">
+            <img src="bdy_sticker5.png" class="header-image">
+            <h1 class="main-title" style="text-shadow: 0 0 15px rgba(255, 105, 180, 0.6);">3RD MEMORY!! ✨</h1>
+            <div class="message-container">
+                <p class="paragraph">Sooo, yaad hai jab humne pfp matching ki thi… <span class="highlight">December 15 ko? 😭✨</span> Maine bola tha, “mujhse kaun hi pfp matching karega yaar…” aur tumne bola, “main kar lungi.” 🥺 <br><br>Phir humne apni <span class="highlight">first pfp match ki…</span> yaad hai? Kitni mast thi woh 😭❤️ Logon ke reactions bhi kya hi the… tum bolti thi, <span class="highlight">“Dev se” 😂</span> aur log shock ho jaate the — “Dev se!?” 🤣✨<br><br><span class="highlight">Main hamesha tere saath hi rehna chahta hoon 💖🥺</span> Wo pfp abb tak save hai, pure din dund rha tha akhir kar mil gyi...</p>
+            </div>
+            <button class="next-btn" onclick="openPfpModal()">Pfp dhekna chyo gi? ✨</button>
+        </div>
+
+        <div id="page6" class="page">
+            <div class="a4-sheet">
+                <img src="bdy_sticker6.png" class="header-image" style="max-width: 150px; margin: 0 auto 10px auto;">
+                <h1 class="main-title" style="font-size: 1.8rem; text-align: center; margin-bottom: 10px;">HAPPY BIRTHDAY BHUKARD!!!! 🍔</h1>
+                <div class="message-container" style="background: transparent; border: none; padding: 0;">
+                    <p class="paragraph" style="font-size: 0.95rem; white-space: pre-line;">
+                        24 April… teraaaaa birthday!! 😭🎂✨
+
+                        Maybe ye din tere liye itna special na ho, but mere liye hai yaar… bohot zyada special ❤️
+                        Mujhe yaad hai tumne bola tha “kuch mat karna,” ok ok… par phir bhi ye chhota sa web bana raha hoon 🥺
+                        Isse save karke rakhunga, taaki kabhi future mein dekhun toh phir se ye sab feel kar paun… hehe ✨
+                        Abhi tak woh last ki 2 websites bhi chal rahi hain, bas wish karta hoon tujhe ye wali bhi pasand aaye 🫶
+
+                        Aaj ke din mast khana khana 😤🍕
+                        Tum toh ho hi bhukad 😂❤️ toh aaj full enjoy karna, no diet-shiet 😌✨
+
+                        Main waise bhi tujhe hamesha pyaar karta hoon…
+                        but aaj ke din thoda zyada 🫠❤️
+                        kyunki aaj ke din tum iss duniya mein aayi thi… mere liye 🥺💖
+
+                        Sach bolu toh mann karta hai tujhe bas hug karta rahun poora din 🤗
+                        mera bas chale toh tujhe kabhi chhodu hi na… itna saara pyaar hai yaar 😭💕
+
+                        Aur jab main ye web bana raha hoon na, tab date 17 April hai shayad…
+                        aur main bas yehi soch raha hoon — kitni lucky hoon main ki tu meri life mein hai 🫶✨
+
+                        Adyasha… meri bhukaddddd 😭❤️
+                        tu sach mein bohot achi hai yaar, like genuinely pure heart wali 🥺💖
+
+                        Mast padhai karna, tune waise bhi doctor banna hai… main hamesha support karunga!!! 📚✨
+                        Or congratulations tumneeee ache % layii 10th dam!!!! 
+                        Bas apni health ka bhi dhyaan rakhna, theek hai!! 🥺❤️
+                        Aur tumhare baal sach mein bohot pyaare hain 👉👈🫠
+                        Nowwww tum 16 saal kiii hooo ayayayya 
+
+                        I love you yrrrr… bohot saara, hamesha wala, aur thoda extra aaj ke liye 💕✨
+                        mwaaahhhh 💋🎂
+                    </p>
+                </div>
+                <button class="next-btn" onclick="openBabyModal()" style="margin: 10px auto 0 auto;">your cutest version 👶✨</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="pfpModal" class="modal">
+        <div class="modal-content">
+            <img src="matching_pfp.png" class="pfp-img">
+            <p class="pfp-caption">Our first pfp ❤️</p>
+            <button class="next-btn" onclick="closePfpModal()">Next Page ➔</button>
+        </div>
+    </div>
+
+    <div id="babyModal" class="modal">
+        <div class="modal-content">
+            <img src="bachpan_pic.png" class="pfp-img">
+            <p class="pfp-caption">Look at this cutie! 🥺💖</p>
+            <button class="next-btn" onclick="closeBabyModal()">Close ❤️</button>
+        </div>
+    </div>
+
+    <script>
+        var song = document.getElementById("bdySong");
+        var icon = document.getElementById("musicIcon");
+        var hasStarted = false;
+
+        document.addEventListener('mousemove', e => createSparkle(e.clientX, e.clientY));
+        document.addEventListener('touchmove', e => createSparkle(e.touches[0].clientX, e.touches[0].clientY));
+
+        function createSparkle(x, y) {
+            const s = document.createElement('div');
+            s.className = 'sparkle';
+            s.style.left = x + 'px'; s.style.top = y + 'px';
+            const colors = ['#ff1493', '#ff69b4', '#ffffff', '#ffd700'];
+            s.style.background = colors[Math.floor(Math.random() * colors.length)];
+            document.body.appendChild(s);
+            setTimeout(() => s.remove(), 800);
+        }
+
+        function createParticles() {
+            const container = document.getElementById('particleContainer');
+            const items = ['💕', '✨', '🌸'];
+            for (let i = 0; i < 20; i++) {
+                let p = document.createElement('div');
+                p.className = 'particle'; p.innerHTML = items[Math.floor(Math.random() * items.length)];
+                p.style.left = Math.random() * 100 + 'vw';
+                p.style.fontSize = (Math.random() * 20 + 10) + 'px';
+                p.style.animationDuration = (Math.random() * 3 + 4) + 's';
+                p.style.animationDelay = Math.random() * 5 + 's';
+                container.appendChild(p);
+            }
+        }
+        createParticles();
+
+        function startMusic() {
+            if (!hasStarted) { song.play(); icon.innerHTML = "⏸️"; hasStarted = true; }
+        }
+
+        function toggleMusic(event) {
+            event.stopPropagation();
+            if (song.paused) { song.play(); icon.innerHTML = "⏸️"; }
+            else { song.pause(); icon.innerHTML = "🎵"; }
+        }
+
+        function showPage(pageNum) {
+            startMusic();
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById('page' + pageNum).classList.add('active');
+            window.scrollTo(0, 0); // Scroll to top when page changes
+        }
+
+        function openPfpModal() { document.getElementById('pfpModal').style.display = 'flex'; }
+        
+        function closePfpModal() { 
+            document.getElementById('pfpModal').style.display = 'none'; 
+            showPage(6); 
+        }
+
+        function openBabyModal() { document.getElementById('babyModal').style.display = 'flex'; }
+        function closeBabyModal() { document.getElementById('babyModal').style.display = 'none'; }
+    </script>
+</body>
+</html>
